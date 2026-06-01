@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spine Health Foundation — May 2026 Monthly Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080b14;
+    --surface: #0f1524;
+    --surface2: #151d30;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f2ff;
+    --muted: #6b7499;
+    --accent: #7c6ff7;
+    --accent2: #e879f9;
+    --green: #22d3a5;
+    --red: #f87171;
+    --gold: #fbbf24;
+    --blue: #60a5fa;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: relative;
+    padding: 48px 60px 40px;
+    background: linear-gradient(135deg, #0d1220 0%, #12192e 60%, #0f0d1f 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,111,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 200px;
+    width: 400px; height: 300px;
+    background: radial-gradient(circle, rgba(232,121,249,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+  .client-info { display: flex; align-items: center; gap: 16px; }
+  .client-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #7c6ff7, #e879f9);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; color: white;
+    flex-shrink: 0;
+  }
+  .client-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .client-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .laflicks-badge {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.12em;
+    color: var(--text); opacity: 0.9;
+  }
+  .report-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .report-title {
+    font-size: 44px; font-weight: 800; line-height: 1.1;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 6px;
+    border: 1px solid;
+  }
+  .tag-green { background: rgba(34,211,165,0.1); border-color: rgba(34,211,165,0.3); color: var(--green); }
+  .tag-blue  { background: rgba(96,165,250,0.1);  border-color: rgba(96,165,250,0.3);  color: var(--blue); }
+  .tag-purple{ background: rgba(124,111,247,0.1); border-color: rgba(124,111,247,0.3); color: var(--accent); }
+  .tag-gold  { background: rgba(251,191,36,0.1);  border-color: rgba(251,191,36,0.3);  color: var(--gold); }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 40px 80px; }
+  .section { margin-top: 48px; }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+  .metric-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.14); }
+  .metric-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--card-accent, var(--accent));
+    border-radius: 14px 14px 0 0;
+  }
+  .metric-card .icon { font-size: 20px; margin-bottom: 12px; }
+  .metric-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .metric-value { font-size: 30px; font-weight: 800; color: var(--text); line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .metric-change {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; padding: 3px 8px;
+    border-radius: 20px; margin-top: 8px;
+  }
+  .up   { background: rgba(34,211,165,0.12); color: var(--green); }
+  .down { background: rgba(248,113,113,0.12); color: var(--red); }
+  .neutral { background: rgba(107,116,153,0.15); color: var(--muted); }
+  .warn { background: rgba(251,191,36,0.12); color: var(--gold); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── CHART CARD ── */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .chart-title { font-size: 16px; font-weight: 700; }
+  .chart-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── PLATFORM GRID ── */
+  .platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .platform-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .platform-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .platform-icon { font-size: 22px; }
+  .platform-name { font-size: 15px; font-weight: 700; }
+  .platform-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .platform-stat-row:last-child { border-bottom: none; }
+  .stat-name { font-size: 13px; color: var(--muted); }
+  .stat-right { text-align: right; }
+  .stat-val { font-size: 15px; font-weight: 700; }
+  .stat-chg { font-size: 11px; font-weight: 600; margin-top: 1px; }
+  .chg-up   { color: var(--green); }
+  .chg-down { color: var(--red); }
+
+  /* ── TOP POSTS ── */
+  .posts-grid { display: flex; flex-direction: column; gap: 10px; }
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .post-card:hover { border-color: rgba(124,111,247,0.3); }
+  .post-rank {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(124,111,247,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .post-rank.gold-rank { background: rgba(251,191,36,0.15); color: var(--gold); }
+  .post-info { flex: 1; min-width: 0; }
+  .post-caption { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .post-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .post-stats { display: flex; gap: 14px; flex-shrink: 0; }
+  .post-stat { text-align: center; }
+  .post-stat-val { font-size: 14px; font-weight: 700; }
+  .post-stat-lbl { font-size: 10px; color: var(--muted); }
+  .post-link {
+    color: var(--accent); font-size: 12px; text-decoration: none;
+    padding: 5px 10px; border: 1px solid rgba(124,111,247,0.3);
+    border-radius: 6px; white-space: nowrap; flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .post-link:hover { background: rgba(124,111,247,0.15); }
+
+  /* ── PAID ADS ── */
+  .paid-summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+  .paid-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .paid-stat-val { font-size: 26px; font-weight: 800; color: var(--text); }
+  .paid-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .campaigns-grid { display: flex; flex-direction: column; gap: 14px; }
+  .campaign-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .campaign-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .campaign-name { font-size: 14px; font-weight: 700; }
+  .campaign-spend {
+    font-size: 18px; font-weight: 800; color: var(--accent);
+  }
+  .campaign-metrics { display: flex; gap: 24px; flex-wrap: wrap; }
+  .cam-metric { }
+  .cam-metric-val { font-size: 18px; font-weight: 700; }
+  .cam-metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .cam-metric-cpr { font-size: 11px; color: var(--green); margin-top: 1px; font-weight: 600; }
+  .campaign-bar {
+    height: 4px; background: var(--border); border-radius: 4px;
+    margin-top: 16px; overflow: hidden;
+  }
+  .campaign-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 1s ease;
+  }
+
+  /* ── RECOMMENDATIONS ── */
+  .rec-grid { display: flex; flex-direction: column; gap: 10px; }
+  .rec-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .rec-num {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: rgba(124,111,247,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; color: var(--accent);
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .rec-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .rec-body { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 60px; padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px; padding: 36px;
+    max-width: 560px; width: 90%;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 50%;
+    width: 32px; height: 32px; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+  .modal-compare {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 12px; align-items: center; margin-bottom: 24px;
+  }
+  .compare-box {
+    background: var(--bg); border-radius: 12px; padding: 16px;
+    text-align: center;
+  }
+  .compare-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .compare-val { font-size: 28px; font-weight: 800; }
+  .compare-val.purple { color: var(--accent2); }
+  .compare-arrow { font-size: 24px; color: var(--green); text-align: center; }
+  .compare-change {
+    text-align: center; font-size: 22px; font-weight: 800; color: var(--green);
+  }
+  .modal-chart-container { height: 180px; }
+
+  @media (max-width: 900px) {
+    .metrics-grid { grid-template-columns: repeat(2,1fr); }
+    .platform-grid { grid-template-columns: 1fr; }
+    .paid-summary  { grid-template-columns: repeat(2,1fr); }
+    .header { padding: 32px 24px; }
+    .container { padding: 0 24px 60px; }
+    .report-title { font-size: 30px; }
+    .post-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="client-info">
+      <div class="client-avatar">SH</div>
+      <div>
+        <div class="client-name">Spine Health Foundation</div>
+        <div class="client-sub">Nonprofit · Spine Health & Osteoporosis Awareness</div>
+      </div>
+    </div>
+    <div class="laflicks-badge">LAFLICKS</div>
+  </div>
+  <div class="report-label">Monthly Performance Report</div>
+  <div class="report-title">Spine Health Foundation</div>
+  <div class="tags">
+    <span class="tag tag-green"><span class="pulse"></span> Active Client</span>
+    <span class="tag tag-blue">📅 May 1 – 31, 2026</span>
+    <span class="tag tag-purple">📸 Instagram · 📘 Facebook</span>
+    <span class="tag tag-gold">⚡ Prepared by LAFlicks</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KEY METRICS -->
+  <div class="section">
+    <div class="section-label">Key Metrics &nbsp; vs. April 2026</div>
+    <div class="metrics-grid">
+
+      <div class="metric-card" style="--card-accent: var(--accent)" onclick="openModal('reach')">
+        <div class="icon">👁️</div>
+        <div class="metric-label">Total Reach</div>
+        <div class="metric-value">28,280</div>
+        <div class="metric-sub">Unique accounts reached</div>
+        <div class="metric-change neutral">— No prior data</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: var(--accent2)" onclick="openModal('views')">
+        <div class="icon">▶️</div>
+        <div class="metric-label">Total Views</div>
+        <div class="metric-value">42,266</div>
+        <div class="metric-sub">Posts, reels &amp; stories</div>
+        <div class="metric-change up"><span class="status-dot"></span> +56% vs Apr</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: var(--green)" onclick="openModal('interactions')">
+        <div class="icon">⚡</div>
+        <div class="metric-label">Interactions</div>
+        <div class="metric-value">1,716</div>
+        <div class="metric-sub">Likes, comments, saves, shares</div>
+        <div class="metric-change up"><span class="status-dot"></span> +130% vs Apr</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: var(--blue)" onclick="openModal('followers')">
+        <div class="icon">👥</div>
+        <div class="metric-label">New Followers</div>
+        <div class="metric-value">+1,200</div>
+        <div class="metric-sub">Net growth this month (IG)</div>
+        <div class="metric-change up"><span class="status-dot"></span> +950.5% vs Apr</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: #f87171" onclick="openModal('likes')">
+        <div class="icon">❤️</div>
+        <div class="metric-label">Likes</div>
+        <div class="metric-value">1,038</div>
+        <div class="metric-sub">Total post likes</div>
+        <div class="metric-change up"><span class="status-dot"></span> +65% vs Apr</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: var(--gold)" onclick="openModal('saves')">
+        <div class="icon">🔖</div>
+        <div class="metric-label">Saves</div>
+        <div class="metric-value">482</div>
+        <div class="metric-sub">Content bookmarked</div>
+        <div class="metric-change up"><span class="status-dot"></span> +2,437% vs Apr</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: var(--green)" onclick="openModal('linkclicks')">
+        <div class="icon">🔗</div>
+        <div class="metric-label">Link Clicks (IG)</div>
+        <div class="metric-value">1,400</div>
+        <div class="metric-sub">Clicks to SpineHealth.org</div>
+        <div class="metric-change up"><span class="status-dot"></span> +153.2% vs Apr</div>
+      </div>
+
+      <div class="metric-card" style="--card-accent: #a78bfa" onclick="openModal('posts')">
+        <div class="icon">📝</div>
+        <div class="metric-label">Posts Published</div>
+        <div class="metric-value">27</div>
+        <div class="metric-sub">Across IG feed &amp; reels</div>
+        <div class="metric-change neutral">Osteoporosis Awareness Month</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PERFORMANCE OVER TIME -->
+  <div class="section">
+    <div class="section-label">Performance Over Time</div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Daily Views &amp; Reach — May 2026</div>
+          <div class="chart-sub">Instagram organic · Data via Windsor.ai</div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div> Views</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Reach</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Interactions</div>
+        </div>
+      </div>
+      <canvas id="mainChart" height="90"></canvas>
+    </div>
+  </div>
+
+  <!-- PLATFORM BREAKDOWN -->
+  <div class="section">
+    <div class="section-label">Platform Breakdown &nbsp; May 4 – 31, 2026</div>
+    <div class="platform-grid">
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-icon">📸</div>
+          <div>
+            <div class="platform-name">Instagram</div>
+            <div style="font-size:12px;color:var(--muted)">@spinehealthfoundation</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Views</span>
+          <div class="stat-right">
+            <div class="stat-val">41,300</div>
+            <div class="stat-chg chg-down">↓ 17.6% vs prior period</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Reach</span>
+          <div class="stat-right">
+            <div class="stat-val">21,200</div>
+            <div class="stat-chg chg-up">↑ 3.4%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Content Interactions</span>
+          <div class="stat-right">
+            <div class="stat-val">1,700</div>
+            <div class="stat-chg chg-up">↑ 118.6%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Link Clicks</span>
+          <div class="stat-right">
+            <div class="stat-val">1,400</div>
+            <div class="stat-chg chg-up">↑ 153.2%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Profile Visits</span>
+          <div class="stat-right">
+            <div class="stat-val">1,800</div>
+            <div class="stat-chg chg-up">↑ 398.9%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">New Follows</span>
+          <div class="stat-right">
+            <div class="stat-val">1,200</div>
+            <div class="stat-chg chg-up">↑ 950.5%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-icon">📘</div>
+          <div>
+            <div class="platform-name">Facebook</div>
+            <div style="font-size:12px;color:var(--muted)">Spine Health Foundation Page</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Views</span>
+          <div class="stat-right">
+            <div class="stat-val">81,400</div>
+            <div class="stat-chg chg-down">↓ 21.8% vs prior period</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Unique Viewers</span>
+          <div class="stat-right">
+            <div class="stat-val">51,500</div>
+            <div class="stat-chg chg-down">↓ 30.3%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Content Interactions</span>
+          <div class="stat-right">
+            <div class="stat-val">735</div>
+            <div class="stat-chg chg-up">↑ 72.9%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Link Clicks</span>
+          <div class="stat-right">
+            <div class="stat-val">1,100</div>
+            <div class="stat-chg chg-down">↓ 4.3%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">Page Visits</span>
+          <div class="stat-right">
+            <div class="stat-val">3,700</div>
+            <div class="stat-chg chg-up">↑ 558.5%</div>
+          </div>
+        </div>
+        <div class="platform-stat-row">
+          <span class="stat-name">New Follows</span>
+          <div class="stat-right">
+            <div class="stat-val">651</div>
+            <div class="stat-chg chg-up">↑ 1,700%</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOP POSTS -->
+  <div class="section">
+    <div class="section-label">Top 5 Posts — May 2026</div>
+    <div class="posts-grid">
+
+      <div class="post-card">
+        <div class="post-rank gold-rank">1</div>
+        <div class="post-info">
+          <div class="post-caption">"Osteoporosis affects millions of women, and bone loss can begin earlier than most people realize..."</div>
+          <div class="post-meta">May 19 · Reel</div>
+        </div>
+        <div class="post-stats">
+          <div class="post-stat"><div class="post-stat-val">810</div><div class="post-stat-lbl">Views</div></div>
+          <div class="post-stat"><div class="post-stat-val">27</div><div class="post-stat-lbl">Likes</div></div>
+          <div class="post-stat"><div class="post-stat-val">31</div><div class="post-stat-lbl">Saves</div></div>
+        </div>
+        <a href="https://www.instagram.com/reel/DYhg3d-Evxe/" target="_blank" class="post-link">View ↗</a>
+      </div>
+
+      <div class="post-card">
+        <div class="post-rank" style="background:rgba(232,121,249,0.15);color:var(--accent2)">2</div>
+        <div class="post-info">
+          <div class="post-caption">"Bone health isn't just about aging — it's about the habits you build today."</div>
+          <div class="post-meta">May 21 · Reel · ⭐ 137 saves — highest of the month</div>
+        </div>
+        <div class="post-stats">
+          <div class="post-stat"><div class="post-stat-val">707</div><div class="post-stat-lbl">Views</div></div>
+          <div class="post-stat"><div class="post-stat-val">39</div><div class="post-stat-lbl">Likes</div></div>
+          <div class="post-stat"><div class="post-stat-val" style="color:var(--gold)">137</div><div class="post-stat-lbl">Saves</div></div>
+        </div>
+        <a href="https://www.instagram.com/reel/DYm-wDNAtqH/" target="_blank" class="post-link">View ↗</a>
+      </div>
+
+      <div class="post-card">
+        <div class="post-rank">3</div>
+        <div class="post-info">
+          <div class="post-caption">"Women are at a higher risk for osteoporosis, especially after menopause..."</div>
+          <div class="post-meta">May 13 · Carousel · Most shared post of the month</div>
+        </div>
+        <div class="post-stats">
+          <div class="post-stat"><div class="post-stat-val">557</div><div class="post-stat-lbl">Views</div></div>
+          <div class="post-stat"><div class="post-stat-val">15</div><div class="post-stat-lbl">Likes</div></div>
+          <div class="post-stat"><div class="post-stat-val">13</div><div class="post-stat-lbl">Shares</div></div>
+        </div>
+        <a href="https://www.instagram.com/p/DYSJSnbif_G/" target="_blank" class="post-link">View ↗</a>
+      </div>
+
+      <div class="post-card">
+        <div class="post-rank">4</div>
+        <div class="post-info">
+          <div class="post-caption">"Osteoporosis develops gradually and often without noticeable symptoms..."</div>
+          <div class="post-meta">May 15 · Carousel</div>
+        </div>
+        <div class="post-stats">
+          <div class="post-stat"><div class="post-stat-val">507</div><div class="post-stat-lbl">Views</div></div>
+          <div class="post-stat"><div class="post-stat-val">18</div><div class="post-stat-lbl">Likes</div></div>
+          <div class="post-stat"><div class="post-stat-val">3</div><div class="post-stat-lbl">Saves</div></div>
+        </div>
+        <a href="https://www.instagram.com/p/DYXiVXQlLyw/" target="_blank" class="post-link">View ↗</a>
+      </div>
+
+      <div class="post-card">
+        <div class="post-rank">5</div>
+        <div class="post-info">
+          <div class="post-caption">"Not all osteoporosis treatments are one-size-fits-all and understanding your options matters."</div>
+          <div class="post-meta">May 21 · Reel</div>
+        </div>
+        <div class="post-stats">
+          <div class="post-stat"><div class="post-stat-val">442</div><div class="post-stat-lbl">Views</div></div>
+          <div class="post-stat"><div class="post-stat-val">8</div><div class="post-stat-lbl">Likes</div></div>
+          <div class="post-stat"><div class="post-stat-val">2</div><div class="post-stat-lbl">Saves</div></div>
+        </div>
+        <a href="https://www.instagram.com/reel/DYm7nJlCH54/" target="_blank" class="post-link">View ↗</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PAID ADS -->
+  <div class="section">
+    <div class="section-label">Paid Advertising — May 2026</div>
+
+    <div class="paid-summary">
+      <div class="paid-stat">
+        <div class="paid-stat-val">$1,909.63</div>
+        <div class="paid-stat-lbl">Total Ad Spend</div>
+      </div>
+      <div class="paid-stat">
+        <div class="paid-stat-val">116,823</div>
+        <div class="paid-stat-lbl">Total Views</div>
+      </div>
+      <div class="paid-stat">
+        <div class="paid-stat-val">85,641</div>
+        <div class="paid-stat-lbl">Unique Viewers</div>
+      </div>
+      <div class="paid-stat">
+        <div class="paid-stat-val">$0.016</div>
+        <div class="paid-stat-lbl">Avg Cost Per View</div>
+      </div>
+    </div>
+
+    <div class="campaigns-grid">
+
+      <div class="campaign-card">
+        <div class="campaign-header">
+          <div>
+            <div class="campaign-name">🦴 Campaign 1 — Safety in Spine Surgery</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">"Why are spine surgery patients..." · "Advanced technology is..." · "SIGN UP TODAY!" · "Surgery is just one part of recovery" · Spine Safety V1 / V1-Copy / V3</div>
+          </div>
+          <div class="campaign-spend">$710.41</div>
+        </div>
+        <div class="campaign-metrics">
+          <div class="cam-metric">
+            <div class="cam-metric-val">72,471</div>
+            <div class="cam-metric-lbl">Total Views</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">55,167</div>
+            <div class="cam-metric-lbl">Unique Viewers</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">14,623</div>
+            <div class="cam-metric-lbl">ThruPlays</div>
+            <div class="cam-metric-cpr">$0.03 avg each</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">930</div>
+            <div class="cam-metric-lbl">Link Clicks</div>
+            <div class="cam-metric-cpr">$0.12 each</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">$0.01</div>
+            <div class="cam-metric-lbl">Cost Per View</div>
+          </div>
+        </div>
+        <div class="campaign-bar"><div class="campaign-bar-fill" style="width:37%"></div></div>
+      </div>
+
+      <div class="campaign-card">
+        <div class="campaign-header">
+          <div>
+            <div class="campaign-name">💜 Campaign 2 — Osteoporosis Month (OPM) Traffic</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">OPM_Traffic V1–V4 · "Bone health isn't just about..." · "Osteoporosis affects millions..."</div>
+          </div>
+          <div class="campaign-spend">$1,199.22</div>
+        </div>
+        <div class="campaign-metrics">
+          <div class="cam-metric">
+            <div class="cam-metric-val">44,352</div>
+            <div class="cam-metric-lbl">Total Views</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">30,474</div>
+            <div class="cam-metric-lbl">Unique Viewers</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">2,256</div>
+            <div class="cam-metric-lbl">Website Visits</div>
+            <div class="cam-metric-cpr">$0.34–$0.48 each</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">221</div>
+            <div class="cam-metric-lbl">Profile Visits</div>
+          </div>
+          <div class="cam-metric">
+            <div class="cam-metric-val">$0.027</div>
+            <div class="cam-metric-lbl">Cost Per View</div>
+          </div>
+        </div>
+        <div class="campaign-bar"><div class="campaign-bar-fill" style="width:63%"></div></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px">💡 OPM_Traffic_V2 drove 87% of all website visits ($729 of spend)</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="section">
+    <div class="section-label">Recommendations for June</div>
+    <div class="rec-grid">
+      <div class="rec-item">
+        <div class="rec-num">1</div>
+        <div>
+          <div class="rec-title">Double down on fitness & movement content</div>
+          <div class="rec-body">The May 21 reel with 137 saves is a clear signal. Content showing bone health through physical activity consistently outperforms purely clinical posts. More of this format.</div>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">2</div>
+        <div>
+          <div class="rec-title">Welcome the new audience</div>
+          <div class="rec-body">With ~1,200 new Instagram followers and 651 new Facebook followers joining in May, an introductory or "welcome" content piece in June will help convert that new audience into engaged long-term followers.</div>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">3</div>
+        <div>
+          <div class="rec-title">Add follow CTAs to high-performing reels</div>
+          <div class="rec-body">Reach and profile visits are up significantly. A direct "follow for weekly bone health tips" CTA on reels could meaningfully accelerate follower growth and lock in the May momentum.</div>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">4</div>
+        <div>
+          <div class="rec-title">Optimize landing pages for the link click surge</div>
+          <div class="rec-body">Instagram link clicks are up 153%. Make sure SpineHealth.org pages are optimized for incoming traffic — a clear next step (newsletter signup, resource download) will help convert visitors into leads.</div>
+        </div>
+      </div>
+      <div class="rec-item">
+        <div class="rec-num">5</div>
+        <div>
+          <div class="rec-title">Lean into OPM_Traffic-style ads for future pushes</div>
+          <div class="rec-body">For paid campaigns, the Traffic objective (V1–V4 at $0.34–$0.48/visit) significantly outperformed the Profile Visit objective ($1.47–$3.97/visit). Prioritize Traffic campaigns for June.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>Instagram data via Windsor.ai &amp; Meta Business Suite · Facebook via Meta Business Suite · Report generated June 1, 2026</div>
+    <div style="font-weight:700;color:var(--accent)">LAFlicks</div>
+  </div>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-compare" id="modal-compare"></div>
+    <div class="modal-chart-container"><canvas id="modal-chart"></canvas></div>
+  </div>
+</div>
+
+<script>
+// ── DAILY DATA ──
+const days = Array.from({length:31},(_,i)=>i+1);
+const mayViews = [775,565,448,154,185,137,450,233,188,134,312,285,333,318,321,168,206,368,4556,342,2888,3912,4113,3592,3237,3846,3892,3403,1714,695,496];
+const mayReach = [619,433,359,72,81,41,139,113,110,48,155,123,140,142,119,104,67,90,4017,251,1956,2261,2637,2357,1892,2704,2772,2467,1189,499,323];
+const mayInter = [7,20,8,3,10,1,21,9,4,4,6,15,38,13,11,3,11,3,39,17,129,152,211,209,179,218,186,136,40,7,6];
+
+const aprViews = [57,271,68,47,69,212,114,1128,977,727,3641,1230,1656,1028,1004,1768,3142,2724,3176,980,486,310,334,381,157,104,191,428,444,208,0];
+
+// ── CHART DEFAULTS ──
+Chart.defaults.color = '#6b7499';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+// ── MAIN CHART ──
+const ctx = document.getElementById('mainChart').getContext('2d');
+
+const gradient1 = ctx.createLinearGradient(0,0,0,300);
+gradient1.addColorStop(0,'rgba(232,121,249,0.25)');
+gradient1.addColorStop(1,'rgba(232,121,249,0)');
+
+const gradient2 = ctx.createLinearGradient(0,0,0,300);
+gradient2.addColorStop(0,'rgba(124,111,247,0.2)');
+gradient2.addColorStop(1,'rgba(124,111,247,0)');
+
+const gradient3 = ctx.createLinearGradient(0,0,0,300);
+gradient3.addColorStop(0,'rgba(34,211,165,0.2)');
+gradient3.addColorStop(1,'rgba(34,211,165,0)');
+
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: days.map(d=>`May ${d}`),
+    datasets: [
+      {
+        label: 'Views',
+        data: mayViews,
+        borderColor: '#e879f9',
+        backgroundColor: gradient1,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        tension: 0.4,
+        fill: true,
+      },
+      {
+        label: 'Reach',
+        data: mayReach,
+        borderColor: '#7c6ff7',
+        backgroundColor: gradient2,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        tension: 0.4,
+        fill: true,
+      },
+      {
+        label: 'Interactions',
+        data: mayInter,
+        borderColor: '#22d3a5',
+        backgroundColor: gradient3,
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        tension: 0.4,
+        fill: true,
+        yAxisID: 'y2',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#151d30',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        titleColor: '#f0f2ff',
+        bodyColor: '#6b7499',
+        padding: 12,
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { maxTicksLimit: 8, font: { size: 11 } }
+      },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { font: { size: 11 } }
+      },
+      y2: {
+        position: 'right',
+        grid: { drawOnChartArea: false },
+        ticks: { font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// ── MODAL DATA ──
+const modalData = {
+  views: {
+    title: 'Total Views — April vs May 2026',
+    apr: 27062, may: 42266, change: '+56%',
+    data: { apr: aprViews, may: mayViews }
+  },
+  interactions: {
+    title: 'Interactions — April vs May 2026',
+    apr: 745, may: 1716, change: '+130%',
+    data: { apr: [3,4,3,1,0,3,0,34,16,42,110,22,62,59,54,55,82,72,23,15,24,5,12,12,4,1,3,4,16,4,0], may: mayInter }
+  },
+  likes: {
+    title: 'Likes — April vs May 2026',
+    apr: 630, may: 1038, change: '+65%',
+    data: { apr: [2,3,2,1,0,3,0,26,14,38,80,20,49,55,52,53,75,68,20,11,17,2,9,6,4,1,3,4,10,2,0], may: [5,17,5,3,7,1,13,5,3,1,5,9,9,9,9,1,5,1,38,13,93,96,123,140,108,126,102,61,18,7,5] }
+  },
+  saves: {
+    title: 'Saves — April vs May 2026',
+    apr: 19, may: 482, change: '+2,437%',
+    data: { apr: [1,0,0,0,0,0,0,0,0,0,2,1,1,2,2,1,3,2,1,1,1,0,0,1,0,0,0,0,0,0,0], may: [1,1,3,0,0,0,2,1,1,1,1,3,2,1,0,2,1,0,0,3,30,41,74,51,41,73,73,55,20,0,1] }
+  },
+  followers: {
+    title: 'New Followers (IG) — May 2026',
+    apr: null, may: 1200, change: '+950.5%',
+    data: null
+  },
+  reach: {
+    title: 'Reach — May 2026',
+    apr: null, may: 28280, change: 'No prior data',
+    data: { apr: null, may: mayReach }
+  },
+  linkclicks: {
+    title: 'Instagram Link Clicks — May 2026',
+    apr: null, may: 1400, change: '+153.2%',
+    data: null
+  },
+  posts: {
+    title: 'Posts Published — May 2026',
+    apr: null, may: 27, change: 'Osteoporosis Month',
+    data: null
+  }
+};
+
+let modalChart = null;
+
+function openModal(key) {
+  const d = modalData[key];
+  if (!d) return;
+
+  document.getElementById('modal-title').textContent = d.title;
+
+  const isUp = d.change.startsWith('+');
+  const changeColor = isUp ? '#22d3a5' : d.change === 'No prior data' || d.change === 'Osteoporosis Month' ? '#6b7499' : '#f87171';
+
+  document.getElementById('modal-compare').innerHTML = `
+    <div class="compare-box">
+      <div class="compare-label">April 2026</div>
+      <div class="compare-val">${d.apr !== null ? d.apr.toLocaleString() : '—'}</div>
+    </div>
+    <div>
+      <div class="compare-arrow" style="color:${changeColor}">${isUp ? '↑' : '→'}</div>
+      <div class="compare-change" style="color:${changeColor}">${d.change}</div>
+    </div>
+    <div class="compare-box">
+      <div class="compare-label" style="color:var(--accent2)">May 2026</div>
+      <div class="compare-val purple">${d.may.toLocaleString()}</div>
+    </div>
+  `;
+
+  if (modalChart) { modalChart.destroy(); modalChart = null; }
+
+  if (d.data && d.data.may) {
+    const mc = document.getElementById('modal-chart').getContext('2d');
+    const datasets = [{
+      label: 'May 2026',
+      data: d.data.may,
+      borderColor: '#e879f9',
+      backgroundColor: 'rgba(232,121,249,0.1)',
+      borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true,
+    }];
+    if (d.data.apr) {
+      datasets.unshift({
+        label: 'April 2026',
+        data: d.data.apr,
+        borderColor: '#6b7499',
+        backgroundColor: 'rgba(107,116,153,0.05)',
+        borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: true,
+        borderDash: [4,3],
+      });
+    }
+    modalChart = new Chart(mc, {
+      type: 'line',
+      data: { labels: days.map(d=>`${d}`), datasets },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: true, labels: { color: '#6b7499', boxWidth: 12, font: { size: 11 } } }, tooltip: { backgroundColor: '#151d30', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 10 }, maxTicksLimit: 8 } },
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  } else {
+    document.getElementById('modal-chart').getContext('2d').clearRect(0,0,999,999);
+  }
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
